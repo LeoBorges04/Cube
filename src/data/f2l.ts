@@ -1,0 +1,516 @@
+import { CFOPCase } from '../cube/types';
+
+export const F2L_CASES: CFOPCase[] = [
+  // Casos básicos (4)
+  {
+    id: 'f2l-01',
+    stage: 'F2L',
+    code: 'F2L 1',
+    name: 'Caso Básico 1',
+    category: 'Casos básicos',
+    setup: "R U R' U'",
+    algorithms: [
+      { notation: "U (R U' R')", isMain: true },
+      { notation: "R' F R F'" },
+      { notation: "y2 U L U' L'" },
+    ],
+  },
+  {
+    id: 'f2l-02',
+    stage: 'F2L',
+    code: 'F2L 2',
+    name: 'Caso Básico 2',
+    category: 'Casos básicos',
+    setup: "F' U' F U",
+    algorithms: [
+      { notation: "y U' (L' U L)", isMain: true },
+      { notation: "F R' F' R" },
+      { notation: "y' U' (R' U R)" },
+    ],
+  },
+  {
+    id: 'f2l-03',
+    stage: 'F2L',
+    code: 'F2L 3',
+    name: 'Caso Básico 3',
+    category: 'Casos básicos',
+    setup: "R U' R'",
+    algorithms: [
+      { notation: "R U R'", isMain: true },
+      { notation: "y2 L U L'" },
+    ],
+  },
+  {
+    id: 'f2l-04',
+    stage: 'F2L',
+    code: 'F2L 4',
+    name: 'Caso Básico 4',
+    category: 'Casos básicos',
+    setup: "F' U F",
+    algorithms: [
+      { notation: "y L' U' L", isMain: true },
+      { notation: "y' (R' U' R)" },
+      { notation: "F' U' F" },
+    ],
+  },
+
+  // Sticker branco na lateral - Cores na face U são diferentes (6)
+  {
+    id: 'f2l-05',
+    stage: 'F2L',
+    code: 'F2L 5',
+    name: 'Branco Lateral (U Diferente) 1',
+    category: 'Sticker branco na lateral - Cores na face U são diferentes',
+    setup: "R U' R' U' R U' R' U",
+    algorithms: [
+      { notation: "U' (R U R' U) (R U R')", isMain: true },
+      { notation: "U2 (R U' R') U' (R U R')" },
+      { notation: "R' U R2 U R'", affectsOtherSlots: true },
+    ],
+  },
+  {
+    id: 'f2l-06',
+    stage: 'F2L',
+    code: 'F2L 6',
+    name: 'Branco Lateral (U Diferente) 2',
+    category: 'Sticker branco na lateral - Cores na face U são diferentes',
+    setup: "F' U F U' R U R' U",
+    algorithms: [
+      { notation: "U' (R U' R' U) y' (R' U' R)", isMain: true },
+      { notation: "U' (R U' R' U) (F' U' F)" },
+      { notation: "y' U (R' U' R U') (R' U' R)" },
+    ],
+  },
+  {
+    id: 'f2l-07',
+    stage: 'F2L',
+    code: 'F2L 7',
+    name: 'Branco Lateral (U Diferente) 3',
+    category: 'Sticker branco na lateral - Cores na face U são diferentes',
+    setup: "F' U F U' R U2' R' U",
+    algorithms: [
+      { notation: "U' (R U2' R' U) y' (R' U' R)", isMain: true },
+      { notation: "U' (R U2' R') U y (L' U' L)" },
+      { notation: "U' (R U2' R') U (F' U' F)" },
+      { notation: "y' (R U2' R2') U' (R2 U' R')" },
+    ],
+  },
+  {
+    id: 'f2l-08',
+    stage: 'F2L',
+    code: 'F2L 8',
+    name: 'Branco Lateral (U Diferente) 4',
+    category: 'Sticker branco na lateral - Cores na face U são diferentes',
+    setup: "R' U' R2' U' R2 U2' R",
+    algorithms: [
+      { notation: "(R U' R') U (R U' R') U2 (R U' R')", isMain: true },
+      { notation: "R' U2' R2 U R2' U R" },
+    ],
+  },
+  {
+    id: 'f2l-09',
+    stage: 'F2L',
+    code: 'F2L 9',
+    name: 'Branco Lateral (U Diferente) 5',
+    category: 'Sticker branco na lateral - Cores na face U são diferentes',
+    setup: "R' U R U R' U' R U' y",
+    algorithms: [
+      { notation: "y' U (R' U R U') (R' U' R)", isMain: true },
+      { notation: "M' (U' R U R') (U2 R U') Rw'" },
+    ],
+  },
+  {
+    id: 'f2l-10',
+    stage: 'F2L',
+    code: 'F2L 10',
+    name: 'Branco Lateral (U Diferente) 6',
+    category: 'Sticker branco na lateral - Cores na face U são diferentes',
+    setup: "R U' R' U' R U R' U",
+    algorithms: [
+      { notation: "U' (R U' R' U) (R U R')", isMain: true },
+    ],
+  },
+
+  // Sticker branco na lateral - Cores na face U são iguais (4)
+  {
+    id: 'f2l-11',
+    stage: 'F2L',
+    code: 'F2L 11',
+    name: 'Branco Lateral (U Igual) 1',
+    category: 'Sticker branco na lateral - Cores na face U são iguais',
+    setup: "R U R' U2 R U' R' U",
+    algorithms: [
+      { notation: "(U' R U R') U2 (R U' R')", isMain: true },
+    ],
+  },
+  {
+    id: 'f2l-12',
+    stage: 'F2L',
+    code: 'F2L 12',
+    name: 'Branco Lateral (U Igual) 2',
+    category: 'Sticker branco na lateral - Cores na face U são iguais',
+    setup: "R' U' R U2 R' U R U' y",
+    algorithms: [
+      { notation: "U' Rw U' R' U R U Rw'", isMain: true },
+      { notation: "y' (U R' U' R) U2 (R' U R)" },
+    ],
+  },
+  {
+    id: 'f2l-13',
+    stage: 'F2L',
+    code: 'F2L 13',
+    name: 'Branco Lateral (U Igual) 3',
+    category: 'Sticker branco na lateral - Cores na face U são iguais',
+    setup: "R' U' R U2 R' U2 R U' y",
+    algorithms: [
+      { notation: "y' U (R' U2' R) U2 (R' U R)", isMain: true },
+      { notation: "Rw' U2' R2 U R2' U Rw" },
+    ],
+  },
+  {
+    id: 'f2l-14',
+    stage: 'F2L',
+    code: 'F2L 14',
+    name: 'Branco Lateral (U Igual) 4',
+    category: 'Sticker branco na lateral - Cores na face U são iguais',
+    setup: "R U R' U2 R U2 R' U",
+    algorithms: [
+      { notation: "U' (R U2' R') U2 (R U' R')", isMain: true },
+      { notation: "y' Rw U2' R2' U' R2 U' Rw'" },
+    ],
+  },
+
+  // Peças do par separadas - Sticker branco na face U (4)
+  {
+    id: 'f2l-15',
+    stage: 'F2L',
+    code: 'F2L 15',
+    name: 'Branco no Topo (Separadas) 1',
+    category: 'Peças do par separadas - Sticker branco na face U',
+    setup: "R U R' U' R U2' R' U'",
+    algorithms: [
+      { notation: "U (R U2' R') U (R U' R')", isMain: true },
+    ],
+  },
+  {
+    id: 'f2l-16',
+    stage: 'F2L',
+    code: 'F2L 16',
+    name: 'Branco no Topo (Separadas) 2',
+    category: 'Peças do par separadas - Sticker branco na face U',
+    setup: "R U R' U' R U' R' U2",
+    algorithms: [
+      { notation: "U2 (R U R' U) (R U' R')", isMain: true },
+      { notation: "(R U' R') U2 (R U R')" },
+    ],
+  },
+  {
+    id: 'f2l-17',
+    stage: 'F2L',
+    code: 'F2L 17',
+    name: 'Branco no Topo (Separadas) 3',
+    category: 'Peças do par separadas - Sticker branco na face U',
+    setup: "R' U' R U R' U R U2 y",
+    algorithms: [
+      { notation: "Rw U' Rw' U2 Rw U Rw'", isMain: true },
+      { notation: "y' U2 (R' U' R) U' (R' U R)" },
+    ],
+  },
+  {
+    id: 'f2l-18',
+    stage: 'F2L',
+    code: 'F2L 18',
+    name: 'Branco no Topo (Separadas) 4',
+    category: 'Peças do par separadas - Sticker branco na face U',
+    setup: "R' U' R U R' U2 R U y",
+    algorithms: [
+      { notation: "y' U' (R' U2 R) U' (R' U R)", isMain: true },
+    ],
+  },
+
+  // Peças conectadas incorretamente (6)
+  {
+    id: 'f2l-19',
+    stage: 'F2L',
+    code: 'F2L 19',
+    name: 'Conectadas Incorretamente 1',
+    category: 'Peças conectadas incorretamente',
+    setup: "M U L F L' U' M'",
+    algorithms: [
+      { notation: "M U (L F' L') U' M'", isMain: true },
+      { notation: "y' (R' U R) U2' y (R U R')" },
+      { notation: "U' (R' U R) U' (R U R')", affectsOtherSlots: true },
+    ],
+  },
+  {
+    id: 'f2l-20',
+    stage: 'F2L',
+    code: 'F2L 20',
+    name: 'Conectadas Incorretamente 2',
+    category: 'Peças conectadas incorretamente',
+    setup: "F' U F U2' R U R'",
+    algorithms: [
+      { notation: "(R U' R' U2) y' (R' U' R)", isMain: true },
+      { notation: "(R U' R' U2) (F' U' F)" },
+      { notation: "U (M' U R U') Rw' (U' R U R')" },
+      { notation: "y F U' F' U2 L' U' L" },
+    ],
+  },
+  {
+    id: 'f2l-21',
+    stage: 'F2L',
+    code: 'F2L 21',
+    name: 'Conectadas Incorretamente 3',
+    category: 'Peças conectadas incorretamente',
+    setup: "R U' R' U R U2 R'",
+    algorithms: [
+      { notation: "(R U2 R') U' (R U R')", isMain: true },
+      { notation: "y2 L U2 L' U' L U L'" },
+    ],
+  },
+  {
+    id: 'f2l-22',
+    stage: 'F2L',
+    code: 'F2L 22',
+    name: 'Conectadas Incorretamente 4',
+    category: 'Peças conectadas incorretamente',
+    setup: "R' U R U' R' U2 R y",
+    algorithms: [
+      { notation: "y' (R' U2' R) U (R' U' R)", isMain: true },
+      { notation: "y (L' U2 L) U (L' U' L)" },
+      { notation: "(R' F R F') (R U' R' U) (R U' R')" },
+    ],
+  },
+  {
+    id: 'f2l-23',
+    stage: 'F2L',
+    code: 'F2L 23',
+    name: 'Conectadas Incorretamente 5',
+    category: 'Peças conectadas incorretamente',
+    setup: "R U R' U' R U R' U R U R' U'",
+    algorithms: [
+      { notation: "U (R U' R') U' (R U' R' U R U' R')", isMain: true },
+      { notation: "(R U R' U2') (R U R' U') (R U R')" },
+    ],
+  },
+  {
+    id: 'f2l-24',
+    stage: 'F2L',
+    code: 'F2L 24',
+    name: 'Conectadas Incorretamente 6',
+    category: 'Peças conectadas incorretamente',
+    setup: "R U R' F R U R' U' F'",
+    algorithms: [
+      { notation: "F (U R U' R') F' (R U' R')", isMain: true },
+      { notation: "y' (R' U' R) U2 (R' U' R U) (R' U' R)" },
+      { notation: "y U' (L' U L) U (L' U L U') (L' U L)" },
+      { notation: "U' R U (R2' F R F') (R U' R')" },
+    ],
+  },
+
+  // Canto no lugar certo, Meio na face U (6)
+  {
+    id: 'f2l-25',
+    stage: 'F2L',
+    code: 'F2L 25',
+    name: 'Canto no Lugar, Meio em U 1',
+    category: 'Canto no lugar certo, Meio na face U',
+    setup: "U' F' R U R' U' R' F R",
+    algorithms: [
+      { notation: "U' F' (R U R' U') R' F R", isMain: true },
+      { notation: "U' (R' F R F') (R U R')" },
+      { notation: "R2 U' R' U R2", affectsOtherSlots: true },
+    ],
+  },
+  {
+    id: 'f2l-26',
+    stage: 'F2L',
+    code: 'F2L 26',
+    name: 'Canto no Lugar, Meio em U 2',
+    category: 'Canto no lugar certo, Meio na face U',
+    setup: "F' U' F U R U R' U'",
+    algorithms: [
+      { notation: "U (R U' R' U') y (L' U L)", isMain: true },
+      { notation: "U (R U' R') U' (F' U F)" },
+    ],
+  },
+  {
+    id: 'f2l-27',
+    stage: 'F2L',
+    code: 'F2L 27',
+    name: 'Canto no Lugar, Meio em U 3',
+    category: 'Canto no lugar certo, Meio na face U',
+    setup: "R U R' U' R U R'",
+    algorithms: [
+      { notation: "(R U' R' U) (R U' R')", isMain: true },
+    ],
+  },
+  {
+    id: 'f2l-28',
+    stage: 'F2L',
+    code: 'F2L 28',
+    name: 'Canto no Lugar, Meio em U 4',
+    category: 'Canto no lugar certo, Meio na face U',
+    setup: "R' U' R U R' U' R y",
+    algorithms: [
+      { notation: "y' (R' U R U') (R' U R)", isMain: true },
+      { notation: "y (L' U L) U' (L' U L)" },
+    ],
+  },
+  {
+    id: 'f2l-29',
+    stage: 'F2L',
+    code: 'F2L 29',
+    name: 'Canto no Lugar, Meio em U 5',
+    category: 'Canto no lugar certo, Meio na face U',
+    setup: "R' U R U' R' U R y",
+    algorithms: [
+      { notation: "y' (R' U' R U) (R' U' R)", isMain: true },
+      { notation: "y (L' U' L) U (L' U' L)" },
+      { notation: "M' (U R U' R') (U R U' Rw')" },
+    ],
+  },
+  {
+    id: 'f2l-30',
+    stage: 'F2L',
+    code: 'F2L 30',
+    name: 'Canto no Lugar, Meio em U 6',
+    category: 'Canto no lugar certo, Meio na face U',
+    setup: "R U' R' U R U' R'",
+    algorithms: [
+      { notation: "(R U R' U') (R U R')", isMain: true },
+    ],
+  },
+
+  // Meio no lugar certo - Canto na face U (6)
+  {
+    id: 'f2l-31',
+    stage: 'F2L',
+    code: 'F2L 31',
+    name: 'Meio no Lugar, Canto em U 1',
+    category: 'Meio no lugar certo - Canto na face U',
+    setup: "R U R' F R' F' R U",
+    algorithms: [
+      { notation: "U' (R' F R F') (R U' R')", isMain: true },
+    ],
+  },
+  {
+    id: 'f2l-32',
+    stage: 'F2L',
+    code: 'F2L 32',
+    name: 'Meio no Lugar, Canto em U 2',
+    category: 'Meio no lugar certo - Canto na face U',
+    setup: "(R U R' U')3",
+    algorithms: [
+      { notation: "(U R U' R')3", isMain: true },
+      { notation: "(R U R' U')2 (R U R')" },
+    ],
+  },
+  {
+    id: 'f2l-33',
+    stage: 'F2L',
+    code: 'F2L 33',
+    name: 'Meio no Lugar, Canto em U 3',
+    category: 'Meio no lugar certo - Canto na face U',
+    setup: "R U R' U2 R U R' U",
+    algorithms: [
+      { notation: "(U' R U' R') U2 (R U' R')", isMain: true },
+    ],
+  },
+  {
+    id: 'f2l-34',
+    stage: 'F2L',
+    code: 'F2L 34',
+    name: 'Meio no Lugar, Canto em U 4',
+    category: 'Meio no lugar certo - Canto na face U',
+    setup: "R U' R' U2 R U' R' U'",
+    algorithms: [
+      { notation: "U (R U R') U2' (R U R')", isMain: true },
+      { notation: "y U L' U L U2' (L' U L)" },
+    ],
+  },
+  {
+    id: 'f2l-35',
+    stage: 'F2L',
+    code: 'F2L 35',
+    name: 'Meio no Lugar, Canto em U 5',
+    category: 'Meio no lugar certo - Canto na face U',
+    setup: "F' U F U' R U' R' U",
+    algorithms: [
+      { notation: "(U' R U R') U y' (R' U' R)", isMain: true },
+      { notation: "(U' R U R') U (F' U' F)" },
+      { notation: "U' (R U R') U y (L' U' L)" },
+    ],
+  },
+  {
+    id: 'f2l-36',
+    stage: 'F2L',
+    code: 'F2L 36',
+    name: 'Meio no Lugar, Canto em U 6',
+    category: 'Meio no lugar certo - Canto na face U',
+    setup: "R U' R' U F' U F U'",
+    algorithms: [
+      { notation: "U (F' U' F) U' (R U R')", isMain: true },
+    ],
+  },
+
+  // Canto e meio na posição correta (5)
+  {
+    id: 'f2l-37',
+    stage: 'F2L',
+    code: 'F2L 37',
+    name: 'Canto e Meio no Slot 1',
+    category: 'Canto e meio na posição correta',
+    setup: "(R U2 R' U)2 F' U' F",
+    algorithms: [
+      { notation: "R' F R F' R U' R' U R U' R' U2 R U' R'", isMain: true },
+      { notation: "(R U' R') Dw (R' U2 R) U2' (R' U R)" },
+    ],
+  },
+  {
+    id: 'f2l-38',
+    stage: 'F2L',
+    code: 'F2L 38',
+    name: 'Canto e Meio no Slot 2',
+    category: 'Canto e meio na posição correta',
+    setup: "R U R' U2 R U' R' U R U R'",
+    algorithms: [
+      { notation: "(R U' R') U' (R U R') U2 (R U' R')", isMain: true },
+      { notation: "(R U R' U') R U2 R' U' (R U R')" },
+    ],
+  },
+  {
+    id: 'f2l-39',
+    stage: 'F2L',
+    code: 'F2L 39',
+    name: 'Canto e Meio no Slot 3',
+    category: 'Canto e meio na posição correta',
+    setup: "R U R' U' R U2 R' U' R U R'",
+    algorithms: [
+      { notation: "(R U' R') U (R U2' R') U (R U' R')", isMain: true },
+    ],
+  },
+  {
+    id: 'f2l-40',
+    stage: 'F2L',
+    code: 'F2L 40',
+    name: 'Canto e Meio no Slot 4',
+    category: 'Canto e meio na posição correta',
+    setup: "R U' R' Rw U' Rw' U2 Rw U Rw'",
+    algorithms: [
+      { notation: "(Rw U' Rw') U2 (Rw U Rw') (R U R')", isMain: true },
+    ],
+  },
+  {
+    id: 'f2l-41',
+    stage: 'F2L',
+    code: 'F2L 41',
+    name: 'Canto e Meio no Slot 5',
+    category: 'Canto e meio na posição correta',
+    setup: "Rw U' Rw' U2 Rw U Rw' R U R'",
+    algorithms: [
+      { notation: "R U' R' (Rw U' Rw') U2 (Rw U Rw')", isMain: true },
+    ],
+  },
+];
+
