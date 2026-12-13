@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Copy,
+  Edit3,
   Pause,
   Play,
   RotateCcw,
@@ -61,60 +62,55 @@ export const CfopSolvePanel: React.FC<CfopSolvePanelProps> = ({
 
   return (
     <div className="cfop-solve-panel">
-      {/* Official Scramble Setup Card */}
+      {/* Compact Scramble Bar */}
       <div className="panel-section">
         <div className="panel-title-row">
-          <div>
-            <h3>Scramble Oficial (WCA 3×3)</h3>
-            <span className="muted-text">Setup a partir do cubo resolvido (U=Amarelo, F=Azul)</span>
+          <div className="toolbar-group">
+            <h3>Scramble WCA</h3>
+            <span className="pill-badge">{solveResult.scrambleSteps.length} mov</span>
           </div>
-          <span className="pill-badge">{solveResult.scrambleSteps.length} mov</span>
+          <div className="toolbar-group">
+            <button
+              type="button"
+              className="icon-btn sm"
+              onClick={onAnimateScrambleSetup}
+              title="Animar aplicação do scramble"
+            >
+              <Play size={13} />
+            </button>
+            <button
+              type="button"
+              className="icon-btn sm"
+              onClick={onGoToScrambledState}
+              title="Voltar ao início embaralhado"
+            >
+              <RotateCcw size={13} />
+            </button>
+            <button
+              type="button"
+              className={`icon-btn sm ${copied ? 'active' : ''}`}
+              onClick={handleCopyScramble}
+              title={copied ? 'Copiado!' : 'Copiar scramble'}
+            >
+              <Copy size={13} />
+            </button>
+            <button
+              type="button"
+              className={`icon-btn sm ${showCustomInput ? 'active' : ''}`}
+              onClick={() => setShowCustomInput((v) => !v)}
+              title="Inserir scramble personalizado"
+            >
+              <Edit3 size={13} />
+            </button>
+          </div>
         </div>
 
         <div className="setup-box mono cfop-scramble-box">{solveResult.scramble}</div>
 
-        <div className="cfop-scramble-actions">
-          <button type="button" className="btn-primary" onClick={onGenerateNewScramble}>
-            <Shuffle size={15} />
-            Novo Scramble
-          </button>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={onAnimateScrambleSetup}
-            title="Começa do cubo resolvido e anima o scramble até o estado embaralhado"
-          >
-            <Play size={14} />
-            Animar Setup
-          </button>
-          <button
-            type="button"
-            className="btn-ghost small"
-            onClick={handleCopyScramble}
-            title="Copiar scramble"
-          >
-            <Copy size={14} />
-            {copied ? 'Copiado!' : 'Copiar'}
-          </button>
-        </div>
-
-        <div className="cfop-scramble-subrow">
-          <button
-            type="button"
-            className="btn-ghost small"
-            onClick={onGoToScrambledState}
-          >
-            <RotateCcw size={13} />
-            Voltar ao Estado Embaralhado
-          </button>
-          <button
-            type="button"
-            className="btn-ghost small"
-            onClick={() => setShowCustomInput((v) => !v)}
-          >
-            {showCustomInput ? 'Fechar Scramble Próprio' : 'Inserir Scramble Próprio'}
-          </button>
-        </div>
+        <button type="button" className="btn-secondary full-width" onClick={onGenerateNewScramble}>
+          <Shuffle size={14} />
+          Novo Scramble
+        </button>
 
         {showCustomInput && (
           <div className="custom-scramble-drawer">
@@ -125,7 +121,7 @@ export const CfopSolvePanel: React.FC<CfopSolvePanelProps> = ({
               rows={2}
               value={customScramble}
               onChange={(e) => setCustomScramble(e.target.value)}
-              placeholder="Cole um scramble WCA aqui (ex: R2 D' F2 U B2 L2 D...)"
+              placeholder="Cole um scramble WCA (ex: R2 D' F2 U B2 L2...)"
             />
             {customScramble.trim() && !customValidation.valid && customValidation.error && (
               <div className="validation-error">
@@ -138,20 +134,18 @@ export const CfopSolvePanel: React.FC<CfopSolvePanelProps> = ({
               disabled={!customValidation.valid || customValidation.steps.length === 0}
               onClick={handleApplyCustom}
             >
-              Aplicar Scramble & Calcular Solve CFOP
+              Calcular Solve CFOP
             </button>
           </div>
         )}
       </div>
 
-      {/* CFOP Solve Timeline Card */}
+      {/* CFOP Solve Timeline */}
       <div className="panel-section">
         <div className="panel-title-row">
           <div>
-            <h3>Solve Completa — Método CFOP</h3>
-            <span className="muted-text">
-              {solveResult.totalMoves} mov HTM • calculado em {solveResult.solveTimeMs} ms
-            </span>
+            <h3>Solve CFOP</h3>
+            <span className="muted-text">{solveResult.totalMoves} mov HTM</span>
           </div>
           <button
             type="button"
@@ -160,13 +154,13 @@ export const CfopSolvePanel: React.FC<CfopSolvePanelProps> = ({
           >
             {isPlaying && playbackPhase === 'solve' ? (
               <>
-                <Pause size={15} />
+                <Pause size={14} />
                 Pausar
               </>
             ) : (
               <>
-                <Sparkles size={15} />
-                Resolver CFOP
+                <Sparkles size={14} />
+                Resolver
               </>
             )}
           </button>
@@ -216,17 +210,16 @@ export const CfopSolvePanel: React.FC<CfopSolvePanelProps> = ({
                     </span>
                     <strong className="cfop-stage-title">{st.title}</strong>
                     <div className="cfop-stage-right">
-                      {isDone && <CheckCircle2 size={14} className="mastered-icon" />}
+                      {isDone && <CheckCircle2 size={13} className="mastered-icon" />}
                       <span className="cfop-stage-moves">
-                        {st.skipped ? 'Skip' : `${st.steps.length} mov`}
+                        {st.skipped ? 'Skip' : `${st.steps.length}m`}
                       </span>
                     </div>
                   </div>
-                  <div className="cfop-stage-sub">{st.subtitle}</div>
                   {st.notation ? (
                     <code className="cfop-stage-alg mono">{st.notation}</code>
                   ) : (
-                    <span className="cfop-stage-skip-note">Etapa já concluída automaticamente.</span>
+                    <span className="cfop-stage-skip-note">Skip automático</span>
                   )}
                 </div>
 
@@ -235,9 +228,9 @@ export const CfopSolvePanel: React.FC<CfopSolvePanelProps> = ({
                     type="button"
                     className="cfop-stage-play-btn"
                     onClick={() => onPlayStage(st)}
-                    title={`Animar apenas a etapa: ${st.title}`}
+                    title={`Animar ${st.title}`}
                   >
-                    <Play size={13} />
+                    <Play size={12} />
                   </button>
                 )}
               </div>
@@ -248,4 +241,3 @@ export const CfopSolvePanel: React.FC<CfopSolvePanelProps> = ({
     </div>
   );
 };
-

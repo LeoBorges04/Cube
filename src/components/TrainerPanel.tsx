@@ -1,5 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Eye, EyeOff, Play, RotateCw, Shuffle, Timer } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  EyeOff,
+  Play,
+  RotateCw,
+  Shuffle,
+  SlidersHorizontal,
+  Timer,
+} from 'lucide-react';
 import { CFOPCase, StageKey } from '../cube/types';
 import { CASES_BY_STAGE } from '../data';
 import { CaseDiagramSVG } from './CaseDiagramSVG';
@@ -37,6 +48,7 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
     PLL: true,
   });
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+  const [showConfig, setShowConfig] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [sessionCount, setSessionCount] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -57,15 +69,19 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
     return () => cancelAnimationFrame(raf);
   }, [timerRunning]);
 
+  const activeStageList = useMemo(
+    () => (['F2L', 'OLL', 'PLL'] as StageKey[]).filter((s) => enabledStages[s]),
+    [enabledStages]
+  );
+
   const pool = useMemo(() => {
-    const stages = (['F2L', 'OLL', 'PLL'] as StageKey[]).filter((s) => enabledStages[s]);
-    let list = stages.flatMap((s) => CASES_BY_STAGE[s]);
+    let list = activeStageList.flatMap((s) => CASES_BY_STAGE[s]);
     if (onlyUnmastered) {
       const pending = list.filter((c) => !masteredIds.has(c.id));
       if (pending.length > 0) list = pending;
     }
     return list;
-  }, [enabledStages, onlyUnmastered, masteredIds]);
+  }, [activeStageList, onlyUnmastered, masteredIds]);
 
   const drawNextCase = (markSuccess?: boolean) => {
     if (pool.length === 0) return;
@@ -99,102 +115,110 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
     }
   };
 
-  const formatTime = (ms: number) => {
-    const secs = ms / 1000;
-    return `${secs.toFixed(2)}s`;
-  };
-
+  const formatTime = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
   const isMastered = masteredIds.has(currentCase.id);
 
   return (
     <div className="trainer-panel">
-      <div className="panel-section">
-        <div className="panel-title-row">
-          <h3>Configuração do Treino</h3>
-          <span className="pill-badge">{pool.length} casos no sorteio</span>
-        </div>
-
-        <div className="trainer-stage-toggles">
-          {(['F2L', 'OLL', 'PLL'] as StageKey[]).map((s) => (
-            <button
-              key={s}
-              type="button"
-              className={`chip-toggle stage-${s.toLowerCase()} ${enabledStages[s] ? 'active' : ''}`}
-              onClick={() => toggleStage(s)}
-            >
-              {s} ({CASES_BY_STAGE[s].length})
-            </button>
-          ))}
-        </div>
-
-        <label className="checkbox-row">
-          <input
-            id="trainer-unmastered-only"
-            name="onlyUnmastered"
-            type="checkbox"
-            checked={onlyUnmastered}
-            onChange={(e) => setOnlyUnmastered(e.target.checked)}
-          />
-          <span>Priorizar apenas casos ainda não dominados</span>
-        </label>
-
-        <label className="checkbox-row">
-          <input
-            id="trainer-random-auf"
-            name="randomAuf"
-            type="checkbox"
-            checked={randomAufEnabled}
-            onChange={(e) => {
-              const checked = e.target.checked;
-              setRevealed(false);
-              onToggleRandomAuf(checked);
-            }}
-          />
-          <span>Reconhecimento com AUF aleatório (U / U&apos; / U2)</span>
-        </label>
-
-        <div className="trainer-stats">
-          <div className="stat-box">
-            <span className="stat-label">Praticados</span>
-            <strong className="stat-val">{sessionCount}</strong>
+      {/* Compact Collapsible Config Bar */}
+      <div className="panel-section compact-section">
+        <button
+          type="button"
+          className="accordion-trigger"
+          onClick={() => setShowConfig((v) => !v)}
+        >
+          <div className="accordion-left">
+            <SlidersHorizontal size={14} className="muted-icon" />
+            <span className="accordion-title">
+              {activeStageList.join(' · ')}
+              {onlyUnmastered ? ' · Pendentes' : ''}
+              {randomAufEnabled ? ' · AUF' : ''}
+            </span>
+            <span className="pill-badge">{pool.length}</span>
           </div>
-          <div className="stat-box">
-            <span className="stat-label">Sequência</span>
-            <strong className="stat-val">{streak}</strong>
+          {showConfig ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </button>
+
+        {showConfig && (
+          <div className="accordion-body">
+            <div className="trainer-stage-toggles">
+              {(['F2L', 'OLL', 'PLL'] as StageKey[]).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`chip-toggle stage-${s.toLowerCase()} ${enabledStages[s] ? 'active' : ''}`}
+                  onClick={() => toggleStage(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+
+            <label className="checkbox-row">
+              <input
+                id="trainer-unmastered-only"
+                name="onlyUnmastered"
+                type="checkbox"
+                checked={onlyUnmastered}
+                onChange={(e) => setOnlyUnmastered(e.target.checked)}
+              />
+              <span>Apenas casos pendentes</span>
+            </label>
+
+            <label className="checkbox-row">
+              <input
+                id="trainer-random-auf"
+                name="randomAuf"
+                type="checkbox"
+                checked={randomAufEnabled}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  setRevealed(false);
+                  onToggleRandomAuf(checked);
+                }}
+              />
+              <span>AUF aleatório (U / U&apos; / U2)</span>
+            </label>
           </div>
-          <div className="stat-box">
-            <span className="stat-label">Dominados</span>
-            <strong className="stat-val">{masteredIds.size}/119</strong>
-          </div>
-        </div>
+        )}
       </div>
 
+      {/* Focused Flashcard */}
       <div className="panel-section trainer-card">
         <div className="panel-title-row">
           <div className="toolbar-group">
             <span className={`stage-badge stage-${currentCase.stage.toLowerCase()}`}>
               {currentCase.stage}
             </span>
-            {randomAufEnabled && <span className="auf-active-badge">AUF Aleatório</span>}
+            {randomAufEnabled && <span className="auf-active-badge">AUF</span>}
           </div>
-          <button
-            type="button"
-            className={`btn-timer ${timerRunning ? 'running' : ''}`}
-            onClick={toggleTimer}
-          >
-            <Timer size={15} />
-            <span className="mono">{formatTime(elapsedMs)}</span>
-          </button>
-        </div>
 
-        <p className="trainer-prompt">
-          {randomAufEnabled
-            ? 'Reconheça o caso no cubo 3D mesmo rotacionado em U e identifique o pré-AUF antes de revelar!'
-            : 'Reconheça o caso no cubo 3D acima. Tente lembrar o algoritmo antes de revelar!'}
-        </p>
+          <div className="trainer-inline-meta">
+            <span className="meta-stat" title="Sequência atual">
+              🔥 {streak}
+            </span>
+            <span className="meta-stat" title="Casos praticados na sessão">
+              {sessionCount} feitos
+            </span>
+            <button
+              type="button"
+              className={`btn-timer ${timerRunning ? 'running' : ''}`}
+              onClick={toggleTimer}
+              title="Cronômetro de reconhecimento"
+            >
+              <Timer size={14} />
+              <span className="mono">{formatTime(elapsedMs)}</span>
+            </button>
+          </div>
+        </div>
 
         {!revealed ? (
           <div className="trainer-hidden-box">
+            <p className="trainer-prompt">
+              {randomAufEnabled
+                ? 'Identifique o caso e o pré-AUF no cubo 3D.'
+                : 'Reconheça o caso no cubo 3D antes de revelar.'}
+            </p>
             <button
               type="button"
               className="btn-primary full-width"
@@ -204,13 +228,13 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
               }}
             >
               <Eye size={16} />
-              Revelar Caso e Algoritmo
+              Revelar Algoritmo
             </button>
           </div>
         ) : (
           <div className="trainer-revealed">
             <div className="revealed-header">
-              <CaseDiagramSVG cfopCase={currentCase} size={64} />
+              <CaseDiagramSVG cfopCase={currentCase} size={56} />
               <div>
                 <h4>
                   {currentCase.code} — {currentCase.name}
@@ -223,12 +247,12 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
               <div className="auf-info-row">
                 <div className="auf-pill">
                   <span className="auf-label">Pré-AUF:</span>
-                  <strong className="mono">{preAuf || 'Nenhum'}</strong>
+                  <strong className="mono">{preAuf || '—'}</strong>
                 </div>
                 {currentCase.stage === 'PLL' && (
                   <div className="auf-pill">
                     <span className="auf-label">Pós-AUF:</span>
-                    <strong className="mono">{postAuf || 'Nenhum'}</strong>
+                    <strong className="mono">{postAuf || '—'}</strong>
                   </div>
                 )}
               </div>
@@ -250,15 +274,15 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
                 onClick={onPlaySolution}
                 disabled={isPlaying}
               >
-                <Play size={15} />
-                Animar Solução no 3D
+                <Play size={14} />
+                Animar no 3D
               </button>
               <button
                 type="button"
                 className="btn-ghost"
                 onClick={() => setRevealed(false)}
               >
-                <EyeOff size={15} />
+                <EyeOff size={14} />
                 Ocultar
               </button>
             </div>
@@ -274,29 +298,28 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
               drawNextCase(true);
             }}
           >
-            <CheckCircle2 size={16} />
-            Acertei / Dominei
+            <CheckCircle2 size={15} />
+            Dominei
           </button>
           <button
             type="button"
             className="btn-warning"
             onClick={() => drawNextCase(false)}
           >
-            <RotateCw size={16} />
-            Revisar Depois
+            <RotateCw size={15} />
+            Revisar
           </button>
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-secondary icon-only-btn"
             onClick={() => drawNextCase()}
             title="Sortear outro caso"
+            aria-label="Sortear outro caso"
           >
-            <Shuffle size={16} />
-            Sortear
+            <Shuffle size={15} />
           </button>
         </div>
       </div>
     </div>
   );
 };
-

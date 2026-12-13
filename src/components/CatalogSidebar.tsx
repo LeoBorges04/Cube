@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Search } from 'lucide-react';
+import { CheckCircle2, Search, SlidersHorizontal, X } from 'lucide-react';
 import { CFOPCase, StageKey } from '../cube/types';
 import { CASES_BY_STAGE, getCategoriesForStage } from '../data';
 import { CaseDiagramSVG } from './CaseDiagramSVG';
@@ -28,6 +28,7 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('ALL');
   const [masteryFilter, setMasteryFilter] = useState<'ALL' | 'PENDING' | 'MASTERED'>('ALL');
+  const [showFilters, setShowFilters] = useState(false);
 
   const stageCases = CASES_BY_STAGE[activeStage];
   const categories = useMemo(() => getCategoriesForStage(activeStage), [activeStage]);
@@ -36,6 +37,9 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
     () => stageCases.filter((c) => masteredIds.has(c.id)).length,
     [stageCases, masteredIds]
   );
+
+  const activeFilterCount =
+    (categoryFilter !== 'ALL' ? 1 : 0) + (masteryFilter !== 'ALL' ? 1 : 0);
 
   const filteredCases = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,7 +57,6 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
     });
   }, [stageCases, categoryFilter, masteryFilter, masteredIds, query]);
 
-  // Group filtered cases by category preserving PDF order
   const grouped = useMemo(() => {
     const map = new Map<string, CFOPCase[]>();
     for (const c of filteredCases) {
@@ -86,70 +89,91 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
         ))}
       </div>
 
-      <div className="progress-mini">
-        <div className="progress-mini-header">
-          <span>Progresso {activeStage}</span>
-          <strong>
-            {masteredInStage} / {stageCases.length}
-          </strong>
-        </div>
-        <div className="progress-bar-track">
-          <div
-            className={`progress-bar-fill stage-${activeStage.toLowerCase()}`}
-            style={{ width: `${(masteredInStage / stageCases.length) * 100}%` }}
-          />
-        </div>
+      {/* Slim integrated mastery track */}
+      <div
+        className="progress-slim-wrap"
+        title={`${masteredInStage} de ${stageCases.length} casos ${activeStage} dominados`}
+      >
+        <div
+          className={`progress-bar-fill stage-${activeStage.toLowerCase()}`}
+          style={{ width: `${(masteredInStage / stageCases.length) * 100}%` }}
+        />
       </div>
 
       <div className="catalog-filters">
-        <div className="search-input-wrap">
-          <Search size={15} className="search-icon" />
-          <input
-            id="catalog-search"
-            name="catalogSearch"
-            type="text"
-            placeholder="Buscar caso, nome ou alg..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="search-input"
-          />
+        <div className="search-bar-row">
+          <div className="search-input-wrap">
+            <Search size={14} className="search-icon" />
+            <input
+              id="catalog-search"
+              name="catalogSearch"
+              type="text"
+              placeholder={`Buscar em ${activeStage}...`}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="search-input"
+            />
+            {query && (
+              <button
+                type="button"
+                className="search-clear-btn"
+                onClick={() => setQuery('')}
+                aria-label="Limpar busca"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
+          <button
+            type="button"
+            className={`filter-toggle-btn ${showFilters || activeFilterCount > 0 ? 'active' : ''}`}
+            onClick={() => setShowFilters((v) => !v)}
+            title="Filtrar por categoria ou domínio"
+            aria-label="Filtros"
+          >
+            <SlidersHorizontal size={14} />
+            {activeFilterCount > 0 && <span className="filter-dot">{activeFilterCount}</span>}
+          </button>
         </div>
 
-        <div className="filter-row">
-          <select
-            id="category-filter"
-            name="categoryFilter"
-            className="category-select"
-            value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
-            aria-label="Filtrar por categoria"
-          >
-            <option value="ALL">Todas as categorias ({stageCases.length})</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+        {showFilters && (
+          <div className="filter-row">
+            <select
+              id="category-filter"
+              name="categoryFilter"
+              className="category-select"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              aria-label="Filtrar por categoria"
+            >
+              <option value="ALL">Todas categorias</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
 
-          <select
-            id="mastery-filter"
-            name="masteryFilter"
-            className="mastery-select"
-            value={masteryFilter}
-            onChange={(e) => setMasteryFilter(e.target.value as 'ALL' | 'PENDING' | 'MASTERED')}
-            aria-label="Filtrar por domínio"
-          >
-            <option value="ALL">Todos</option>
-            <option value="PENDING">Pendentes</option>
-            <option value="MASTERED">Dominados</option>
-          </select>
-        </div>
+            <select
+              id="mastery-filter"
+              name="masteryFilter"
+              className="mastery-select"
+              value={masteryFilter}
+              onChange={(e) => setMasteryFilter(e.target.value as 'ALL' | 'PENDING' | 'MASTERED')}
+              aria-label="Filtrar por domínio"
+            >
+              <option value="ALL">Todos</option>
+              <option value="PENDING">Pendentes</option>
+              <option value="MASTERED">Dominados</option>
+            </select>
+          </div>
+        )}
       </div>
 
       <div className="catalog-list">
         {grouped.length === 0 ? (
-          <div className="empty-state">Nenhum caso encontrado com esse filtro.</div>
+          <div className="empty-state">Nenhum caso encontrado.</div>
         ) : (
           grouped.map(([category, cases]) => (
             <div key={category} className="category-group">
@@ -170,11 +194,11 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
                       }`}
                       onClick={() => onSelectCase(c)}
                     >
-                      <CaseDiagramSVG cfopCase={c} size={58} />
+                      <CaseDiagramSVG cfopCase={c} size={54} />
                       <div className="case-card-info">
                         <div className="case-card-top">
                           <span className="case-code">{c.code}</span>
-                          {isMastered && <CheckCircle2 size={14} className="mastered-icon" />}
+                          {isMastered && <CheckCircle2 size={13} className="mastered-icon" />}
                         </div>
                         <span className="case-name">{c.name}</span>
                       </div>
@@ -189,4 +213,3 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
     </aside>
   );
 };
-

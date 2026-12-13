@@ -24,6 +24,7 @@ interface Cube3DProps {
   stage: StageKey | 'FREE';
   maskMode: MaskMode;
   activeStepLabel?: string | null;
+  showDesktopHint?: boolean;
 }
 
 const ALL_FACES: FaceKey[] = ['U', 'D', 'F', 'B', 'R', 'L'];
@@ -104,8 +105,9 @@ interface CubieVisual {
 }
 
 export const Cube3D = React.forwardRef<Cube3DHandle, Cube3DProps>(
-  ({ cubies, stage, maskMode, activeStepLabel }, ref) => {
+  ({ cubies, stage, maskMode, activeStepLabel, showDesktopHint = false }, ref) => {
     const mountRef = useRef<HTMLDivElement | null>(null);
+    const [hintDismissed, setHintDismissed] = React.useState(false);
     const visualsRef = useRef<CubieVisual[]>([]);
     const cubeRootRef = useRef<THREE.Group | null>(null);
     const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -315,7 +317,10 @@ export const Cube3D = React.forwardRef<Cube3DHandle, Cube3DProps>(
 
       const width = container.clientWidth || 600;
       const height = container.clientHeight || 500;
-      const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
+      const initialAspect = width / height;
+      const computeFov = (aspect: number) =>
+        aspect < 1 ? Math.min(48, 36 / Math.max(aspect, 0.72)) : 36;
+      const camera = new THREE.PerspectiveCamera(computeFov(initialAspect), initialAspect, 0.1, 100);
       camera.position.set(...CAMERA_PRESETS.iso);
       cameraRef.current = camera;
 
@@ -426,7 +431,9 @@ export const Cube3D = React.forwardRef<Cube3DHandle, Cube3DProps>(
         const w = container.clientWidth;
         const h = container.clientHeight;
         if (w > 0 && h > 0) {
-          camera.aspect = w / h;
+          const aspect = w / h;
+          camera.aspect = aspect;
+          camera.fov = computeFov(aspect);
           camera.updateProjectionMatrix();
           renderer.setSize(w, h, false);
         }
@@ -477,14 +484,21 @@ export const Cube3D = React.forwardRef<Cube3DHandle, Cube3DProps>(
     }, [cubies, stage, maskMode]);
 
     return (
-      <div className="cube3d-viewport">
+      <div
+        className="cube3d-viewport"
+        onPointerDown={() => {
+          if (!hintDismissed) setHintDismissed(true);
+        }}
+      >
         <div ref={mountRef} className="cube3d-canvas-host" />
         {activeStepLabel && (
           <div className="cube3d-move-hud" key={activeStepLabel}>
             {activeStepLabel}
           </div>
         )}
-        <div className="cube3d-hint">Arraste para girar a câmera 3D • Scroll para zoom</div>
+        {showDesktopHint && !hintDismissed && (
+          <div className="cube3d-hint">Arraste para orbitar • Scroll para zoom</div>
+        )}
       </div>
     );
   }
