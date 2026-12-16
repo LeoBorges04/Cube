@@ -44,6 +44,20 @@ export const MobileCatalogView: React.FC<MobileCatalogViewProps> = ({ ctrl }) =>
   const stageCases = CASES_BY_STAGE[ctrl.activeStage];
   const isMastered = ctrl.masteredIds.has(ctrl.selectedCase.id);
 
+  const masteredByStage = useMemo<Record<StageKey, number>>(
+    () => ({
+      F2L: CASES_BY_STAGE.F2L.filter((c) => ctrl.masteredIds.has(c.id)).length,
+      OLL: CASES_BY_STAGE.OLL.filter((c) => ctrl.masteredIds.has(c.id)).length,
+      PLL: CASES_BY_STAGE.PLL.filter((c) => ctrl.masteredIds.has(c.id)).length,
+    }),
+    [ctrl.masteredIds]
+  );
+
+  const masteredInStage = masteredByStage[ctrl.activeStage];
+  const masteredRatio = stageCases.length > 0 ? (masteredInStage / stageCases.length) * 100 : 0;
+  const masteredPercent = Math.round(masteredRatio);
+  const isStageComplete = stageCases.length > 0 && masteredInStage === stageCases.length;
+
   const filteredCases = useMemo(() => {
     const q = query.trim().toLowerCase();
     return stageCases.filter((c) => {
@@ -194,7 +208,7 @@ export const MobileCatalogView: React.FC<MobileCatalogViewProps> = ({ ctrl }) =>
       <MobileBottomSheet
         open={pickerOpen}
         title="Catálogo CFOP"
-        subtitle={`${filteredCases.length} casos em ${ctrl.activeStage}`}
+        subtitle={`${masteredInStage}/${stageCases.length} dominados em ${ctrl.activeStage} (${masteredPercent}%)`}
         onClose={() => setPickerOpen(false)}
         tall={true}
       >
@@ -212,9 +226,43 @@ export const MobileCatalogView: React.FC<MobileCatalogViewProps> = ({ ctrl }) =>
               }}
             >
               <span>{st.label}</span>
-              <small>{st.count}</small>
+              <small>
+                {masteredByStage[st.key]}/{st.count}
+              </small>
             </button>
           ))}
+        </div>
+
+        <div
+          className={`m-stage-mastery stage-${ctrl.activeStage.toLowerCase()} ${
+            isStageComplete ? 'is-complete' : ''
+          }`}
+        >
+          <div className="m-stage-mastery-row">
+            <span className="m-stage-mastery-label">
+              <CheckCircle2 size={13} className="m-stage-mastery-icon" />
+              <span>{ctrl.activeStage} dominados</span>
+            </span>
+            <span className="m-stage-mastery-values">
+              <strong>
+                {masteredInStage}/{stageCases.length}
+              </strong>
+              <span className="m-stage-mastery-pct">{masteredPercent}%</span>
+            </span>
+          </div>
+          <div
+            className="m-stage-progress-track"
+            role="progressbar"
+            aria-valuenow={masteredInStage}
+            aria-valuemin={0}
+            aria-valuemax={stageCases.length}
+            aria-label={`Progresso de domínio em ${ctrl.activeStage}`}
+          >
+            <div
+              className={`progress-bar-fill stage-${ctrl.activeStage.toLowerCase()}`}
+              style={{ width: `${masteredRatio}%` }}
+            />
+          </div>
         </div>
 
         <div className="m-picker-filters">

@@ -33,10 +33,19 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
   const stageCases = CASES_BY_STAGE[activeStage];
   const categories = useMemo(() => getCategoriesForStage(activeStage), [activeStage]);
 
-  const masteredInStage = useMemo(
-    () => stageCases.filter((c) => masteredIds.has(c.id)).length,
-    [stageCases, masteredIds]
+  const masteredByStage = useMemo<Record<StageKey, number>>(
+    () => ({
+      F2L: CASES_BY_STAGE.F2L.filter((c) => masteredIds.has(c.id)).length,
+      OLL: CASES_BY_STAGE.OLL.filter((c) => masteredIds.has(c.id)).length,
+      PLL: CASES_BY_STAGE.PLL.filter((c) => masteredIds.has(c.id)).length,
+    }),
+    [masteredIds]
   );
+
+  const masteredInStage = masteredByStage[activeStage];
+  const masteredRatio = stageCases.length > 0 ? (masteredInStage / stageCases.length) * 100 : 0;
+  const masteredPercent = Math.round(masteredRatio);
+  const isStageComplete = stageCases.length > 0 && masteredInStage === stageCases.length;
 
   const activeFilterCount =
     (categoryFilter !== 'ALL' ? 1 : 0) + (masteryFilter !== 'ALL' ? 1 : 0);
@@ -84,20 +93,45 @@ export const CatalogSidebar: React.FC<CatalogSidebarProps> = ({
             onClick={() => handleStageClick(st.key)}
           >
             <span className="stage-tab-label">{st.label}</span>
-            <span className="stage-tab-count">{st.count}</span>
+            <span className="stage-tab-count">
+              {masteredByStage[st.key]}/{st.count}
+            </span>
           </button>
         ))}
       </div>
 
-      {/* Slim integrated mastery track */}
+      {/* Stage mastery metric */}
       <div
-        className="progress-slim-wrap"
+        className={`stage-mastery-metric stage-${activeStage.toLowerCase()} ${
+          isStageComplete ? 'is-complete' : ''
+        }`}
         title={`${masteredInStage} de ${stageCases.length} casos ${activeStage} dominados`}
       >
+        <div className="stage-mastery-row">
+          <span className="stage-mastery-label">
+            <CheckCircle2 size={13} className="stage-mastery-icon" />
+            <span>{activeStage} dominados</span>
+          </span>
+          <span className="stage-mastery-values">
+            <strong className="stage-mastery-fraction">
+              {masteredInStage}/{stageCases.length}
+            </strong>
+            <span className="stage-mastery-pct">{masteredPercent}%</span>
+          </span>
+        </div>
         <div
-          className={`progress-bar-fill stage-${activeStage.toLowerCase()}`}
-          style={{ width: `${(masteredInStage / stageCases.length) * 100}%` }}
-        />
+          className="progress-slim-wrap"
+          role="progressbar"
+          aria-valuenow={masteredInStage}
+          aria-valuemin={0}
+          aria-valuemax={stageCases.length}
+          aria-label={`Progresso de domínio em ${activeStage}`}
+        >
+          <div
+            className={`progress-bar-fill stage-${activeStage.toLowerCase()}`}
+            style={{ width: `${masteredRatio}%` }}
+          />
+        </div>
       </div>
 
       <div className="catalog-filters">

@@ -16,6 +16,7 @@ import { CASES_BY_STAGE } from '../data';
 import { CaseDiagramSVG } from './CaseDiagramSVG';
 
 export type AufMove = '' | 'U' | "U'" | 'U2';
+export type TrainerMasteryFilter = 'ALL' | 'PENDING' | 'MASTERED';
 
 interface TrainerPanelProps {
   currentCase: CFOPCase;
@@ -47,7 +48,7 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
     OLL: true,
     PLL: true,
   });
-  const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+  const [masteryFilter, setMasteryFilter] = useState<TrainerMasteryFilter>('ALL');
   const [showConfig, setShowConfig] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [sessionCount, setSessionCount] = useState(0);
@@ -74,22 +75,37 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
     [enabledStages]
   );
 
-  const pool = useMemo(() => {
-    let list = activeStageList.flatMap((s) => CASES_BY_STAGE[s]);
-    if (onlyUnmastered) {
-      const pending = list.filter((c) => !masteredIds.has(c.id));
-      if (pending.length > 0) list = pending;
-    }
-    return list;
-  }, [activeStageList, onlyUnmastered, masteredIds]);
+  const stageCases = useMemo(
+    () => activeStageList.flatMap((s) => CASES_BY_STAGE[s]),
+    [activeStageList]
+  );
 
-  const drawNextCase = (markSuccess?: boolean) => {
-    if (pool.length === 0) return;
-    if (markSuccess !== undefined) {
-      setSessionCount((n) => n + 1);
-      setStreak((s) => (markSuccess ? s + 1 : 0));
-    }
-    const candidates = pool.length > 1 ? pool.filter((c) => c.id !== currentCase.id) : pool;
+  const masteredCount = useMemo(
+    () => stageCases.filter((c) => masteredIds.has(c.id)).length,
+    [stageCases, masteredIds]
+  );
+
+  const pendingCount = stageCases.length - masteredCount;
+
+  const filterCasesByMastery = (stages: StageKey[], filter: TrainerMasteryFilter): CFOPCase[] => {
+    const list = stages.flatMap((s) => CASES_BY_STAGE[s]);
+    if (filter === 'PENDING') return list.filter((c) => !masteredIds.has(c.id));
+    if (filter === 'MASTERED') return list.filter((c) => masteredIds.has(c.id));
+    return list;
+  };
+
+  const pool = useMemo(() => {
+    if (masteryFilter === 'PENDING') return stageCases.filter((c) => !masteredIds.has(c.id));
+    if (masteryFilter === 'MASTERED') return stageCases.filter((c) => masteredIds.has(c.id));
+    return stageCases;
+  }, [stageCases, masteryFilter, masteredIds]);
+
+  const loadRandomFromPool = (targetPool: CFOPCase[], excludeCaseId?: string) => {
+    if (targetPool.length === 0) return;
+    const candidates =
+      excludeCaseId && targetPool.length > 1
+        ? targetPool.filter((c) => c.id !== excludeCaseId)
+        : targetPool;
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
     setRevealed(false);
     setTimerRunning(false);
@@ -97,12 +113,42 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
     onLoadCase(picked, randomAufEnabled);
   };
 
+  const drawNextCase = (markSuccess?: boolean, newlyMasteredId?: string) => {
+    if (pool.length === 0) return;
+    const effectivePool =
+      masteryFilter === 'PENDING' && newlyMasteredId
+        ? pool.filter((c) => c.id !== newlyMasteredId)
+        : pool;
+    if (markSuccess !== undefined) {
+      setSessionCount((n) => n + 1);
+      setStreak((s) => (markSuccess ? s + 1 : 0));
+    }
+    if (effectivePool.length === 0) {
+      setRevealed(false);
+      setTimerRunning(false);
+      setElapsedMs(0);
+      return;
+    }
+    loadRandomFromPool(effectivePool, currentCase.id);
+  };
+
+  const handleMasteryFilterChange = (nextFilter: TrainerMasteryFilter) => {
+    setMasteryFilter(nextFilter);
+    const nextPool = filterCasesByMastery(activeStageList, nextFilter);
+    if (nextPool.length > 0 && !nextPool.some((c) => c.id === currentCase.id)) {
+      loadRandomFromPool(nextPool);
+    }
+  };
+
   const toggleStage = (s: StageKey) => {
-    setEnabledStages((prev) => {
-      const next = { ...prev, [s]: !prev[s] };
-      if (!next.F2L && !next.OLL && !next.PLL) return prev;
-      return next;
-    });
+    const next = { ...enabledStages, [s]: !enabledStages[s] };
+    if (!next.F2L && !next.OLL && !next.PLL) return;
+    setEnabledStages(next);
+    const nextStages = (['F2L', 'OLL', 'PLL'] as StageKey[]).filter((k) => next[k]);
+    const nextPool = filterCasesByMastery(nextStages, masteryFilter);
+    if (nextPool.length > 0 && !nextPool.some((c) => c.id === currentCase.id)) {
+      loadRandomFromPool(nextPool);
+    }
   };
 
   const toggleTimer = () => {
@@ -117,6 +163,12 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
 
   const formatTime = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
   const isMastered = masteredIds.has(currentCase.id);
+  const emptyPoolMessage =
+    masteryFilter === 'MASTERED'
+      ? 'Nenhum caso dominado nas etapas selecionadas. Marque casos no Catálogo ou altere o filtro.'
+      : masteryFilter === 'PENDING'
+        ? 'Todos os casos das etapas selecionadas já estão dominados!'
+        : 'Nenhum caso disponível para o filtro atual.';
 
   return (
     <div className="trainer-panel">
@@ -131,7 +183,11 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
             <SlidersHorizontal size={14} className="muted-icon" />
             <span className="accordion-title">
               {activeStageList.join(' · ')}
-              {onlyUnmastered ? ' · Pendentes' : ''}
+              {masteryFilter === 'PENDING'
+                ? ' · Pendentes'
+                : masteryFilter === 'MASTERED'
+                  ? ' · Dominados'
+                  : ''}
               {randomAufEnabled ? ' · AUF' : ''}
             </span>
             <span className="pill-badge">{pool.length}</span>
@@ -154,16 +210,36 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
               ))}
             </div>
 
-            <label className="checkbox-row">
-              <input
-                id="trainer-unmastered-only"
-                name="onlyUnmastered"
-                type="checkbox"
-                checked={onlyUnmastered}
-                onChange={(e) => setOnlyUnmastered(e.target.checked)}
-              />
-              <span>Apenas casos pendentes</span>
-            </label>
+            <div
+              className="trainer-mastery-toggles"
+              role="group"
+              aria-label="Filtrar casos por domínio"
+            >
+              <button
+                type="button"
+                className={`chip-toggle mastery-chip mastery-all ${masteryFilter === 'ALL' ? 'active' : ''}`}
+                onClick={() => handleMasteryFilterChange('ALL')}
+              >
+                <span>Todos</span>
+                <span className="chip-count">{stageCases.length}</span>
+              </button>
+              <button
+                type="button"
+                className={`chip-toggle mastery-chip mastery-pending ${masteryFilter === 'PENDING' ? 'active' : ''}`}
+                onClick={() => handleMasteryFilterChange('PENDING')}
+              >
+                <span>Pendentes</span>
+                <span className="chip-count">{pendingCount}</span>
+              </button>
+              <button
+                type="button"
+                className={`chip-toggle mastery-chip mastery-mastered ${masteryFilter === 'MASTERED' ? 'active' : ''}`}
+                onClick={() => handleMasteryFilterChange('MASTERED')}
+              >
+                <span>Dominados</span>
+                <span className="chip-count">{masteredCount}</span>
+              </button>
+            </div>
 
             <label className="checkbox-row">
               <input
@@ -289,13 +365,22 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
           </div>
         )}
 
+        {pool.length === 0 && (
+          <div className="trainer-empty-notice">{emptyPoolMessage}</div>
+        )}
+
         <div className="trainer-nav-actions">
           <button
             type="button"
             className="btn-success"
+            disabled={pool.length === 0}
             onClick={() => {
-              if (!isMastered) onToggleMastered(currentCase.id);
-              drawNextCase(true);
+              if (!isMastered) {
+                onToggleMastered(currentCase.id);
+                drawNextCase(true, currentCase.id);
+              } else {
+                drawNextCase(true);
+              }
             }}
           >
             <CheckCircle2 size={15} />
@@ -304,6 +389,7 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
           <button
             type="button"
             className="btn-warning"
+            disabled={pool.length === 0}
             onClick={() => drawNextCase(false)}
           >
             <RotateCw size={15} />
@@ -312,6 +398,7 @@ export const TrainerPanel: React.FC<TrainerPanelProps> = ({
           <button
             type="button"
             className="btn-secondary icon-only-btn"
+            disabled={pool.length === 0}
             onClick={() => drawNextCase()}
             title="Sortear outro caso"
             aria-label="Sortear outro caso"

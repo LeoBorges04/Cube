@@ -226,11 +226,12 @@ button:disabled {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 5px;
-  padding: 7px 6px;
+  gap: 4px;
+  padding: 7px 4px;
   border-radius: 9px;
   border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.02);
+  white-space: nowrap;
   transition: all 0.15s ease;
 }
 
@@ -244,9 +245,10 @@ button:disabled {
 }
 
 .stage-tab-count {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-muted);
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .stage-tab.stage-f2l.active {
@@ -267,10 +269,86 @@ button:disabled {
   color: #7dd3fc;
 }
 
+.stage-mastery-metric {
+  padding: 8px 10px 9px;
+  background: rgba(0, 0, 0, 0.16);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stage-mastery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stage-mastery-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.stage-mastery-metric.stage-f2l .stage-mastery-icon {
+  color: #fda4af;
+}
+
+.stage-mastery-metric.stage-oll .stage-mastery-icon {
+  color: #fde047;
+}
+
+.stage-mastery-metric.stage-pll .stage-mastery-icon {
+  color: #7dd3fc;
+}
+
+.stage-mastery-metric.is-complete .stage-mastery-icon {
+  color: #86efac;
+}
+
+.stage-mastery-values {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-mastery-fraction {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stage-mastery-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.stage-mastery-metric.is-complete .stage-mastery-fraction,
+.stage-mastery-metric.is-complete .stage-mastery-pct {
+  color: #86efac;
+}
+
 .progress-slim-wrap {
   height: 3px;
   background: rgba(255, 255, 255, 0.05);
   width: 100%;
+}
+
+.stage-mastery-metric .progress-slim-wrap {
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.stage-mastery-metric .progress-bar-fill {
+  border-radius: 999px;
 }
 
 .progress-bar-fill {
@@ -1264,6 +1342,57 @@ button:disabled {
   background: rgba(56, 189, 248, 0.16);
   border-color: rgba(56, 189, 248, 0.5);
   color: #7dd3fc;
+}
+
+.trainer-mastery-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.chip-toggle.mastery-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 6px;
+  font-size: 11.5px;
+}
+
+.chip-count {
+  font-size: 10.5px;
+  opacity: 0.78;
+  font-weight: 600;
+}
+
+.chip-toggle.mastery-all.active {
+  background: rgba(6, 182, 212, 0.16);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
+}
+
+.chip-toggle.mastery-pending.active {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #fcd34d;
+}
+
+.chip-toggle.mastery-mastered.active {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+
+.trainer-empty-notice {
+  padding: 9px 11px;
+  border-radius: 9px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
 }
 
 .checkbox-row {

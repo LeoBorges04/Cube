@@ -9,9 +9,10 @@ import {
   Timer,
 } from 'lucide-react';
 import { CubeController } from '../hooks/useCubeController';
-import { StageKey } from '../cube/types';
+import { CFOPCase, StageKey } from '../cube/types';
 import { CASES_BY_STAGE } from '../data';
 import { CaseDiagramSVG } from '../components/CaseDiagramSVG';
+import { TrainerMasteryFilter } from '../components/TrainerPanel';
 import { MobileBottomSheet } from './MobileBottomSheet';
 
 interface MobileTrainerViewProps {
@@ -24,7 +25,7 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
     OLL: true,
     PLL: true,
   });
-  const [onlyUnmastered, setOnlyUnmastered] = useState(false);
+  const [masteryFilter, setMasteryFilter] = useState<TrainerMasteryFilter>('ALL');
   const [configOpen, setConfigOpen] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [streak, setStreak] = useState(0);
@@ -50,21 +51,37 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
     [enabledStages]
   );
 
-  const pool = useMemo(() => {
-    let list = activeStages.flatMap((s) => CASES_BY_STAGE[s]);
-    if (onlyUnmastered) {
-      const pending = list.filter((c) => !ctrl.masteredIds.has(c.id));
-      if (pending.length > 0) list = pending;
-    }
-    return list;
-  }, [activeStages, onlyUnmastered, ctrl.masteredIds]);
+  const stageCases = useMemo(
+    () => activeStages.flatMap((s) => CASES_BY_STAGE[s]),
+    [activeStages]
+  );
 
-  const drawNextCase = (markSuccess?: boolean) => {
-    if (pool.length === 0) return;
-    if (markSuccess !== undefined) {
-      setStreak((s) => (markSuccess ? s + 1 : 0));
-    }
-    const candidates = pool.length > 1 ? pool.filter((c) => c.id !== ctrl.selectedCase.id) : pool;
+  const masteredCount = useMemo(
+    () => stageCases.filter((c) => ctrl.masteredIds.has(c.id)).length,
+    [stageCases, ctrl.masteredIds]
+  );
+
+  const pendingCount = stageCases.length - masteredCount;
+
+  const filterCasesByMastery = (stages: StageKey[], filter: TrainerMasteryFilter): CFOPCase[] => {
+    const list = stages.flatMap((s) => CASES_BY_STAGE[s]);
+    if (filter === 'PENDING') return list.filter((c) => !ctrl.masteredIds.has(c.id));
+    if (filter === 'MASTERED') return list.filter((c) => ctrl.masteredIds.has(c.id));
+    return list;
+  };
+
+  const pool = useMemo(() => {
+    if (masteryFilter === 'PENDING') return stageCases.filter((c) => !ctrl.masteredIds.has(c.id));
+    if (masteryFilter === 'MASTERED') return stageCases.filter((c) => ctrl.masteredIds.has(c.id));
+    return stageCases;
+  }, [stageCases, masteryFilter, ctrl.masteredIds]);
+
+  const loadRandomFromPool = (targetPool: CFOPCase[], excludeCaseId?: string) => {
+    if (targetPool.length === 0) return;
+    const candidates =
+      excludeCaseId && targetPool.length > 1
+        ? targetPool.filter((c) => c.id !== excludeCaseId)
+        : targetPool;
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
     setRevealed(false);
     setTimerRunning(false);
@@ -72,12 +89,41 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
     ctrl.loadCaseIntoCube(picked, 0, false, ctrl.randomAufEnabled);
   };
 
+  const drawNextCase = (markSuccess?: boolean, newlyMasteredId?: string) => {
+    if (pool.length === 0) return;
+    const effectivePool =
+      masteryFilter === 'PENDING' && newlyMasteredId
+        ? pool.filter((c) => c.id !== newlyMasteredId)
+        : pool;
+    if (markSuccess !== undefined) {
+      setStreak((s) => (markSuccess ? s + 1 : 0));
+    }
+    if (effectivePool.length === 0) {
+      setRevealed(false);
+      setTimerRunning(false);
+      setElapsedMs(0);
+      return;
+    }
+    loadRandomFromPool(effectivePool, ctrl.selectedCase.id);
+  };
+
+  const handleMasteryFilterChange = (nextFilter: TrainerMasteryFilter) => {
+    setMasteryFilter(nextFilter);
+    const nextPool = filterCasesByMastery(activeStages, nextFilter);
+    if (nextPool.length > 0 && !nextPool.some((c) => c.id === ctrl.selectedCase.id)) {
+      loadRandomFromPool(nextPool);
+    }
+  };
+
   const toggleStage = (s: StageKey) => {
-    setEnabledStages((prev) => {
-      const next = { ...prev, [s]: !prev[s] };
-      if (!next.F2L && !next.OLL && !next.PLL) return prev;
-      return next;
-    });
+    const next = { ...enabledStages, [s]: !enabledStages[s] };
+    if (!next.F2L && !next.OLL && !next.PLL) return;
+    setEnabledStages(next);
+    const nextStages = (['F2L', 'OLL', 'PLL'] as StageKey[]).filter((k) => next[k]);
+    const nextPool = filterCasesByMastery(nextStages, masteryFilter);
+    if (nextPool.length > 0 && !nextPool.some((c) => c.id === ctrl.selectedCase.id)) {
+      loadRandomFromPool(nextPool);
+    }
   };
 
   const toggleTimer = () => {
@@ -91,6 +137,12 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
   };
 
   const isMastered = ctrl.masteredIds.has(ctrl.selectedCase.id);
+  const emptyPoolMessage =
+    masteryFilter === 'MASTERED'
+      ? 'Nenhum caso dominado nas etapas selecionadas. Marque casos no Catálogo ou altere o filtro.'
+      : masteryFilter === 'PENDING'
+        ? 'Todos os casos das etapas selecionadas já estão dominados!'
+        : 'Nenhum caso disponível para o filtro atual.';
 
   return (
     <div className="m-dock-content">
@@ -103,6 +155,8 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
         >
           <SlidersHorizontal size={13} />
           <span>{activeStages.join('·')}</span>
+          {masteryFilter === 'PENDING' && <span className="m-mini-tag is-pending">Pend.</span>}
+          {masteryFilter === 'MASTERED' && <span className="m-mini-tag is-mastered">Dom.</span>}
           {ctrl.randomAufEnabled && <span className="m-mini-tag">AUF</span>}
           <small>({pool.length})</small>
         </button>
@@ -119,6 +173,10 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
           </button>
         </div>
       </div>
+
+      {pool.length === 0 && (
+        <div className="m-trainer-empty-banner">{emptyPoolMessage}</div>
+      )}
 
       {/* Flashcard Interaction Area */}
       {!revealed ? (
@@ -137,6 +195,7 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
           <button
             type="button"
             className="m-ctrl-btn square-lg"
+            disabled={pool.length === 0}
             onClick={() => drawNextCase()}
             aria-label="Sortear outro caso"
           >
@@ -178,6 +237,7 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
             <button
               type="button"
               className="btn-warning"
+              disabled={pool.length === 0}
               onClick={() => drawNextCase(false)}
             >
               <RotateCw size={15} />
@@ -186,9 +246,14 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
             <button
               type="button"
               className="btn-success"
+              disabled={pool.length === 0}
               onClick={() => {
-                if (!isMastered) ctrl.toggleMastered(ctrl.selectedCase.id);
-                drawNextCase(true);
+                if (!isMastered) {
+                  ctrl.toggleMastered(ctrl.selectedCase.id);
+                  drawNextCase(true, ctrl.selectedCase.id);
+                } else {
+                  drawNextCase(true);
+                }
               }}
             >
               <CheckCircle2 size={15} />
@@ -224,14 +289,43 @@ export const MobileTrainerView: React.FC<MobileTrainerViewProps> = ({ ctrl }) =>
         </div>
 
         <div className="m-sheet-section">
-          <label className="m-toggle-row">
-            <span>Apenas casos pendentes</span>
-            <input
-              type="checkbox"
-              checked={onlyUnmastered}
-              onChange={(e) => setOnlyUnmastered(e.target.checked)}
-            />
-          </label>
+          <div className="m-sheet-section-head">
+            <span>Domínio dos casos</span>
+          </div>
+          <div
+            className="m-trainer-mastery-toggles"
+            role="group"
+            aria-label="Filtrar casos por domínio"
+          >
+            <button
+              type="button"
+              className={`chip-toggle mastery-chip mastery-all ${masteryFilter === 'ALL' ? 'active' : ''}`}
+              onClick={() => handleMasteryFilterChange('ALL')}
+            >
+              <span>Todos</span>
+              <span className="chip-count">{stageCases.length}</span>
+            </button>
+            <button
+              type="button"
+              className={`chip-toggle mastery-chip mastery-pending ${masteryFilter === 'PENDING' ? 'active' : ''}`}
+              onClick={() => handleMasteryFilterChange('PENDING')}
+            >
+              <span>Pendentes</span>
+              <span className="chip-count">{pendingCount}</span>
+            </button>
+            <button
+              type="button"
+              className={`chip-toggle mastery-chip mastery-mastered ${masteryFilter === 'MASTERED' ? 'active' : ''}`}
+              onClick={() => handleMasteryFilterChange('MASTERED')}
+            >
+              <span>Dominados</span>
+              <span className="chip-count">{masteredCount}</span>
+            </button>
+          </div>
+          {pool.length === 0 && <p className="m-trainer-empty-hint">{emptyPoolMessage}</p>}
+        </div>
+
+        <div className="m-sheet-section">
           <label className="m-toggle-row">
             <span>AUF aleatório (U / U&apos; / U2)</span>
             <input

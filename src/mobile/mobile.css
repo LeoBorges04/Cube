@@ -479,6 +479,16 @@
   color: #e9d5ff;
 }
 
+.m-mini-tag.is-pending {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.m-mini-tag.is-mastered {
+  background: rgba(34, 197, 94, 0.2);
+  color: #86efac;
+}
+
 .m-trainer-right {
   display: flex;
   align-items: center;
@@ -552,6 +562,23 @@
   height: 44px;
   border-radius: 12px;
   font-size: 13.5px;
+}
+
+.m-trainer-mastery-toggles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+
+.m-trainer-empty-hint,
+.m-trainer-empty-banner {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #fde68a;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px 10px;
+  border-radius: 10px;
 }
 
 /* Mobile Free Mode Dock — 100% Touch-Native (No PC Keyboard Features!) */
@@ -855,19 +882,21 @@
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 5px;
-  padding: 9px 6px;
+  gap: 4px;
+  padding: 9px 4px;
   border-radius: 10px;
   background: var(--bg-deep);
   border: 1px solid var(--border-subtle);
   font-size: 13px;
   font-weight: 800;
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .m-seg-btn small {
-  font-size: 11px;
+  font-size: 10.5px;
   opacity: 0.75;
+  font-variant-numeric: tabular-nums;
 }
 
 .m-seg-btn.stage-f2l.active {
@@ -886,6 +915,79 @@
   background: rgba(56, 189, 248, 0.16);
   border-color: rgba(56, 189, 248, 0.5);
   color: #7dd3fc;
+}
+
+.m-stage-mastery {
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.m-stage-mastery-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-stage-mastery-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.m-stage-mastery.stage-f2l .m-stage-mastery-icon {
+  color: #fda4af;
+}
+
+.m-stage-mastery.stage-oll .m-stage-mastery-icon {
+  color: #fde047;
+}
+
+.m-stage-mastery.stage-pll .m-stage-mastery-icon {
+  color: #7dd3fc;
+}
+
+.m-stage-mastery.is-complete .m-stage-mastery-icon {
+  color: #86efac;
+}
+
+.m-stage-mastery-values {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.m-stage-mastery-pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.m-stage-mastery.is-complete .m-stage-mastery-values,
+.m-stage-mastery.is-complete .m-stage-mastery-pct {
+  color: #86efac;
+}
+
+.m-stage-progress-track {
+  height: 5px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.m-stage-progress-track .progress-bar-fill {
+  border-radius: 999px;
 }
 
 .m-picker-filters {

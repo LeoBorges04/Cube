@@ -163,7 +163,7 @@ export const DesktopApp: React.FC<DesktopAppProps> = ({ ctrl }) => {
           <div className="brand-logo">
             <Box size={18} />
           </div>
-          <h1 className="brand-title">CFOP 3D</h1>
+          <h1 className="brand-title">CubeNow!</h1>
         </div>
 
         <nav className="mode-switcher" aria-label="Modos do aplicativo">
@@ -425,9 +425,8 @@ export const DesktopApp: React.FC<DesktopAppProps> = ({ ctrl }) => {
                   </div>
                   <button
                     type="button"
-                    className={`mastery-toggle-btn ${
-                      ctrl.masteredIds.has(ctrl.selectedCase.id) ? 'mastered' : ''
-                    }`}
+                    className={`mastery-toggle-btn ${ctrl.masteredIds.has(ctrl.selectedCase.id) ? 'mastered' : ''
+                      }`}
                     onClick={() => ctrl.toggleMastered(ctrl.selectedCase.id)}
                   >
                     <CheckCircle2 size={15} />
